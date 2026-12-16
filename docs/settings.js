@@ -91,6 +91,21 @@ export function openSettings(profile, refresh) {
   dialog.showModal()
 }
 
+async function refreshApp() {
+  const registration = await navigator.serviceWorker?.getRegistration()
+  if (registration) {
+    if (!registration.installing && !registration.waiting) await registration.update()
+    // Herlaad pas als de nieuwe versie alle offlinebestanden heeft opgeslagen.
+    const worker = registration.installing ?? registration.waiting ?? registration.active
+    while (worker && worker.state !== 'activated') {
+      if (worker.state === 'redundant') throw new Error('Installatie mislukt')
+      if (worker.state === 'installed') worker.postMessage('SKIP_WAITING')
+      await new Promise(resolve => worker.addEventListener('statechange', resolve, { once: true }))
+    }
+  }
+  location.reload()
+}
+
 const tabs = { planning: ['calendar', 'Planning'], completed: ['check', 'Afgevinkt'], effects: ['spark', 'Animaties'] }
 const dayCount = n => n === 1 ? '1 dag' : `${n} dagen`
 const taskCount = n => n === 1 ? '1 taakje' : `${n} taakjes`
@@ -190,7 +205,10 @@ function showSettings(dialog, person) {
       tab === 'completed' ? completed(load(person).days) : planning(load(person).days)
     dialog.innerHTML = `<div class="settings-content">
       <div class="settings-bar">
-        <button data-action="exit">${icon('left')}Terug</button>
+        <div class="settings-tools">
+          <button data-action="exit" aria-label="Terug">${icon('left')}<span>Terug</span></button>
+          <button data-action="refresh" aria-label="App verversen" title="App verversen">${icon('refresh')}<span>Verversen</span></button>
+        </div>
         ${title('Instellingen')}
         ${tab === 'effects' ? '' : `<label class="profile-picker ${id}">
           ${img(id)}${person}${icon('down')}
@@ -240,6 +258,12 @@ function showSettings(dialog, person) {
     try {
       switch (action) {
         case 'exit': return dialog.close()
+        case 'refresh':
+          button.disabled = true
+          button.setAttribute('aria-busy', 'true')
+          notify('App verversen…')
+          await refreshApp()
+          return
         case 'tab':
           tab = value
           dialog.scrollTop = 0
@@ -294,6 +318,11 @@ function showSettings(dialog, person) {
       if (message) notify(message)
     } catch (err) {
       console.error(err)
+      if (action === 'refresh') {
+        button.disabled = false
+        button.removeAttribute('aria-busy')
+        return notify('Verversen lukt niet. Controleer je verbinding en probeer opnieuw.')
+      }
       notify('Aanpassen lukt niet. Controleer de opslag van je browser.')
     }
   }

@@ -1,7 +1,7 @@
 const scope = self.registration.scope
 const prefix = `taakjes:${scope}:`
 // Verhoog de versie bij elke release, ook als alleen een plaatje verandert.
-const version = prefix + 'v5'
+const version = prefix + 'v6'
 const art = [
   'mila', 'jonas', 'yara', 'clear', 'wipe', 'dishes', 'cook', 'toys', 'room',
   'ice', 'candy', 'movie', 'slide', 'pad', 'book', 'gift',
@@ -18,6 +18,10 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache =>
     cache.addAll(files.map(url => new Request(url, { cache: 'reload' })))
   ))
+})
+
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') event.waitUntil(self.skipWaiting())
 })
 
 self.addEventListener('activate', event => {

@@ -1,15 +1,15 @@
 const scope = self.registration.scope
 const prefix = `taakjes:${scope}:`
 // Verhoog de versie bij elke release, ook als alleen een plaatje verandert.
-const version = prefix + 'v3'
+const version = prefix + 'v5'
 const art = [
-  'mila', 'jonas', 'yara', 'clear', 'wipe', 'dishes', 'cook',
+  'mila', 'jonas', 'yara', 'clear', 'wipe', 'dishes', 'cook', 'toys', 'room',
   'ice', 'candy', 'movie', 'slide', 'pad', 'book', 'gift',
   'fox', 'bunny', 'dino', 'star', 'rainbow', 'planet',
   'bear', 'bee', 'panda', 'truck', 'wheel', 'pup', 'rocket', 'moon', 'comet',
 ]
 const files = [
-  'index.html', 'style.css', 'app.js', 'days.js', 'fredoka.woff2',
+  'index.html', 'style.css', 'settings.css', 'app.js', 'days.js', 'ui.js', 'settings.js', 'fredoka.woff2',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   ...art.map(name => `art/${name}.png`),
 ].map(path => new URL(path, scope).href)

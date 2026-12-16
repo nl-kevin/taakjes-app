@@ -15,7 +15,7 @@
   --raise: 0 .46rem #ebe4f5, 0 1.25rem 1.8rem #5133741a;
   color: var(--ink);
   background: #fffbf2;
-  font: 600 clamp(14px, min(1.39vw, 1.95vh), 19px)/1.16 Fredoka, "Arial Rounded MT Bold", sans-serif;
+  font: 600 clamp(11px, min(1.39vw, 1.85dvh), 19px)/1.16 Fredoka, "Arial Rounded MT Bold", sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -56,6 +56,7 @@ img { display: block; object-fit: contain; width: 100%; aspect-ratio: 1; pointer
 .backdrop { position: fixed; width: 100%; height: 100%; inset: 0; z-index: -1 }
 body:not(.start) .sprinkles { display: none }
 #app {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -145,7 +146,7 @@ header {
   width: 100%;
   font-size: 1.35rem;
 }
-nav, .album, .person, .month-nav button, .page-nav button {
+nav, .album, .person, .settings-button, .month-nav button, .page-nav button {
   background: white;
   border-radius: 4rem;
   box-shadow: var(--shadow);
@@ -163,6 +164,13 @@ nav .icon { stroke-width: 2.2 }
 .person { padding-inline: .48rem 1.12rem; min-width: 10.7rem }
 .person img { width: 3.35rem; padding: .14rem; background: var(--pale); border-radius: 50% }
 .person .icon { margin-left: auto; width: .85em }
+.settings-button { flex: none; aspect-ratio: 1; color: var(--purple); font-size: 1.65rem }
+.settings-button .icon { stroke-width: 2 }
+.welcome .settings-button {
+  position: absolute;
+  top: max(1.5rem, env(safe-area-inset-top));
+  right: max(1.5rem, env(safe-area-inset-right));
+}
 
 /* Keuzekaarten */
 .mila { --pale: #ffe6ef; --color: #ffa7c7; --deep: #d53978 }
@@ -172,6 +180,8 @@ nav .icon { stroke-width: 2.2 }
 .wipe { --pale: #fff3ba; --color: #ffd86c; --deep: #b46b12 }
 .dishes { --pale: #dcf3ff; --color: #98d7ff; --deep: #2672d3 }
 .cook { --pale: #d7f9e8; --color: #83e2c2; --deep: #008571 }
+.toys { --pale: #ffe4ef; --color: #ffaecb; --deep: #c63073 }
+.room { --pale: #eee3ff; --color: #cba5ff; --deep: #7c40d4 }
 .tile {
   padding: .5rem;
   gap: 0;
@@ -231,13 +241,13 @@ nav .icon { stroke-width: 2.2 }
   width: min(61rem, 100%);
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.75rem 1.5rem;
-  margin-top: 3rem;
+  gap: 1.25rem 1.5rem;
+  margin-top: 1.8rem;
 }
-.choices .tile { font-size: 1.93rem }
+.choices .tile { font-size: 1.78rem }
 .choices .tile[aria-pressed=true] { outline: .25rem solid var(--purple) }
-.choices .art { width: 40%; aspect-ratio: 1.02; flex: none }
-.choices .art img { width: 88% }
+.choices .art { width: 34%; height: clamp(6.5rem, (100dvh - 27rem) / 3, 10rem); flex: none }
+.choices .art img { position: absolute; width: 92%; height: 94% }
 .choices .label { padding: 0 .8rem 0 1.25rem; flex: 1; text-wrap: balance }
 .choices .label > .icon { color: var(--purple) }
 
@@ -250,7 +260,7 @@ nav .icon { stroke-width: 2.2 }
   align-items: center;
   margin-top: 2rem;
 }
-.chosen .art { width: 100%; height: clamp(11rem, 26vh, 15.4rem); border-radius: 2rem }
+.chosen .art { width: 100%; height: clamp(8rem, 100dvh - 42rem, 15.4rem); border-radius: 2rem }
 .chosen .art img { height: 95%; position: absolute; transform: rotate(-4deg) }
 .chosen .art::before, .chosen .art::after { width: 5%; left: 19%; top: 29% }
 .chosen .art::after { left: 73%; top: 54% }
@@ -296,9 +306,40 @@ nav .icon { stroke-width: 2.2 }
 .confetti.wipe i:nth-child(even) { width: 2rem; height: 2rem; border-radius: 50%; background: #94deff88; border: 3px solid white }
 .confetti.cook i:nth-child(even) { width: 1.5rem; border-radius: 100% 0; background: #91d476 }
 .confetti.dishes i:nth-child(even) { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: .32rem solid #66baf1; background: white }
+.confetti:is(.stars, .hearts, .rainbow) i { border-radius: 0 }
+.confetti:is(.stars, .hearts, .bubbles, .rainbow) i:nth-child(even) { scale: .7 }
+.confetti.stars i {
+  width: 1.9rem;
+  height: 1.9rem;
+  background: #ffbe24;
+  clip-path: polygon(50% 0, 64% 33%, 100% 38%, 73% 63%, 81% 100%, 50% 81%, 19% 100%, 27% 63%, 0 38%, 36% 33%);
+}
+.confetti.hearts i {
+  width: 1.8rem;
+  height: 1.65rem;
+  background: #f74c89;
+  clip-path: polygon(50% 100%, 6% 52%, 0 32%, 4% 14%, 20% 1%, 36% 2%, 50% 15%, 64% 2%, 80% 1%, 96% 14%, 100% 32%, 94% 52%);
+  animation-direction: reverse;
+  --spin: -30deg;
+}
+.confetti.hearts i:nth-child(even) { background: #ff8598; --spin: 30deg }
+.confetti.bubbles i {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: .16rem solid #73cffe;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 25%, white 10%, #99edff44 13%, #b894ff88);
+  animation-direction: reverse;
+}
+.confetti.rainbow i {
+  width: 2.8rem;
+  height: 1.4rem;
+  background: radial-gradient(ellipse 50% 100% at bottom, transparent 30%, #a478fa 31% 44%, #56cfff 45% 58%, #52d493 59% 72%, #ffcc50 73% 86%, #ff6688 87% 99%, transparent);
+  --spin: 35deg;
+}
 @keyframes fall {
   from { transform: translate(-2rem, -2vh) rotate(0) }
-  to { transform: translate(3rem, 115vh) rotate(530deg) }
+  to { transform: translate(3rem, 115vh) rotate(var(--spin, 530deg)) }
 }
 @keyframes pop {
   0% { opacity: 0; transform: translateY(2rem) scale(.8) }
@@ -334,9 +375,9 @@ nav .icon { stroke-width: 2.2 }
   width: min(61rem, 100%);
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: auto repeat(var(--rows), minmax(4.5rem, 1fr));
+  grid-template-rows: auto repeat(var(--rows), minmax(0, 1fr));
   gap: .45rem;
-  height: clamp(31rem, 61vh, 37rem);
+  height: clamp(28rem, 61dvh, 37rem);
   padding: 1.75rem;
 }
 .month-grid b { color: var(--muted); font-size: 1.4rem; font-weight: 600; padding-bottom: .45rem }
@@ -382,14 +423,15 @@ nav .icon { stroke-width: 2.2 }
 .book ol {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: .75rem;
   padding: 0;
   margin-bottom: 2.2rem;
 }
 .book li {
   list-style: none;
-  width: 13%;
+  flex: 0 0 calc((100% - 4.5rem) / 7);
+  min-width: 0;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -397,9 +439,7 @@ nav .icon { stroke-width: 2.2 }
   box-shadow: 0 .45rem .45rem #57275e21;
   border-radius: 50%;
   padding: .45rem;
-  transform: rotate(-6deg);
 }
-.book li:nth-child(even) { transform: translateY(.5rem) rotate(8deg) }
 .book .empty {
   box-shadow: none;
   border: .2rem dashed #ae8eed;
@@ -466,9 +506,26 @@ nav .icon { stroke-width: 2.2 }
 .buttons { display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem; margin-top: 1.6rem }
 .buttons .secondary { background: none; color: var(--muted) }
 
+/* Lage liggende vensters, ook met de browserbalken in beeld */
+@media (orientation: landscape) and (min-width: 701px) and (max-height: 580px) {
+  :root { font-size: clamp(10px, 2.2dvh, 11px) }
+  #app { padding-block: max(1.25rem, env(safe-area-inset-top)) max(2rem, env(safe-area-inset-bottom)) }
+  main { padding-block: 1rem .5rem }
+  .welcome { padding-bottom: 2rem }
+  h1 { font-size: 3.25rem }
+  .date { margin-bottom: .45rem }
+  .chosen, .choices, .editor { margin-top: 1.25rem }
+  .stickers, .gift { gap: 1.6rem }
+  .book { padding-block: 2.4rem 1.8rem }
+  .book ol { margin-bottom: 1.4rem }
+  .prize > img { width: 5rem }
+  .editor { padding-block: 1.8rem }
+  .medal { width: 13rem; margin-block: 1.8rem }
+}
+
 /* Staande iPad */
-@media (orientation: portrait), (max-width: 920px) {
-  :root { font-size: clamp(14px, 2vw, 21px) }
+@media (orientation: portrait), (max-width: 700px) {
+  :root { font-size: clamp(12px, min(2vw, 1.48dvh), 21px) }
   #app { padding-inline: max(1.7rem, env(safe-area-inset-left), env(safe-area-inset-right)) }
   header { flex-wrap: wrap; row-gap: .65rem }
   header .logo { flex: 1 }
@@ -485,21 +542,20 @@ nav .icon { stroke-width: 2.2 }
   .people .label { flex: 1; padding-inline: 1.6rem }
   .people .art { width: 37%; aspect-ratio: 1.12 }
   .people .art img { width: 79% }
-  .choices { max-width: 39rem; gap: 1.65rem; margin-top: 2.4rem }
-  .choices .tile { flex-direction: column; font-size: 1.77rem }
-  .choices .art { width: 100%; aspect-ratio: 1.44 }
-  .choices .art img { position: absolute; height: 94% }
-  .choices .label { width: 100%; padding: .95rem .95rem 1rem; text-wrap: balance }
+  .choices { max-width: 39rem; gap: 1.25rem; margin-top: 1.8rem }
+  .choices .tile { flex-direction: column; font-size: 1.54rem }
+  .choices .art { width: 100%; height: clamp(6.8rem, (100dvh - 45rem) / 3, 12rem) }
+  .choices .label { width: 100%; padding: .7rem .85rem }
   .chosen { width: min(36rem, 95%); margin-top: 3rem }
-  .chosen .art { height: min(29vh, 19rem) }
+  .chosen .art { height: min(29dvh, 19rem) }
   .chosen h2 { margin: 2rem auto; font-size: 2.4rem }
   .book { width: min(39rem, 100%); padding: 2.8rem 2rem 2rem }
-  .book ol { flex-wrap: wrap; justify-content: center; gap: 1.25rem .9rem }
-  .book li { width: 22% }
+  .book ol { flex-wrap: wrap; gap: 1rem }
+  .book li { flex-basis: calc((100% - 3rem) / 4) }
   .prize { gap: .8rem; padding: 1rem }
   .prize > img { width: 5.2rem }
   .prize p, .prize small { font-size: 1.32rem }
-  .month-grid { height: min(58vh, 43rem); padding: 1.4rem 1rem }
+  .month-grid { height: min(58dvh, 43rem); padding: 1.4rem 1rem }
   .day img { width: 78%; height: 62%; inset: auto 11% 1% }
   .day small { font-size: .85rem }
   .editor { width: min(36rem, 100%); padding: 2.25rem }
@@ -507,7 +563,8 @@ nav .icon { stroke-width: 2.2 }
   .edit h1 { font-size: 3.1rem }
 }
 
-@media (max-width: 660px) {
+@media (max-width: 700px) {
+  :root { font-size: 14px }
   #app { padding: max(1.5rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom)) }
   main { padding-block: 1.75rem .75rem }
   header { gap: .85rem .5rem; font-size: 1.05rem }
@@ -515,7 +572,7 @@ nav .icon { stroke-width: 2.2 }
   header .logo { font-size: 1.95rem }
   .person { margin: 0; min-width: 0; padding-right: .9rem }
   .person img { width: 2.65rem }
-  nav, .person, .album { height: 3.6rem }
+  nav, .person, .album, .settings-button { height: 3.6rem }
   nav { flex: 1; padding: .25rem }
   nav button { width: 50%; gap: .3rem; padding-inline: .5rem }
   .album { padding: .4rem .7rem; font-size: 0; gap: .3rem }
@@ -533,7 +590,7 @@ nav .icon { stroke-width: 2.2 }
   .choices .tile { font-size: clamp(1.05rem, 4.2vw, 1.55rem); padding: .4rem; border-radius: 1.5rem }
   .choices .label { justify-content: center; padding: .8rem .25rem; text-align: center; gap: .2rem }
   .choices .arrow, .prize .arrow { display: none }
-  .choices .art { aspect-ratio: 1; border-radius: 1.25rem }
+  .choices .art { border-radius: 1.25rem }
   .chosen { padding-bottom: 1.8rem; margin-top: 1.65rem }
   .chosen h2 { font-size: 1.95rem }
   .primary, .secondary { gap: .55rem; padding-inline: 1.1rem; font-size: 1.24rem }
@@ -550,7 +607,7 @@ nav .icon { stroke-width: 2.2 }
   .stickers, .gift { gap: 1.8rem }
   .book { padding-inline: .85rem; border-width: .4rem; outline-offset: -.85rem; border-radius: 1.5rem }
   .book ol { gap: 1rem .35rem; margin-bottom: 1.6rem }
-  .book li { padding: .25rem }
+  .book li { padding: .25rem; flex-basis: calc((100% - 1.05rem) / 4) }
   .book .empty { font-size: 1.8rem }
   .prize { font-size: 1.4rem; padding: .8rem; gap: .45rem }
   .prize > img { width: 3.65rem }
@@ -561,4 +618,9 @@ nav .icon { stroke-width: 2.2 }
   .icons { gap: 1rem .7rem }
   #label { font-size: 1.25rem; padding: 1rem .7rem }
   .buttons { gap: .45rem; justify-content: space-between }
+}
+
+@media (max-width: 375px), (orientation: landscape) and (min-width: 701px) and (max-width: 760px) {
+  header .logo { font-size: 0 }
+  header .logo img { width: 3.25rem }
 }

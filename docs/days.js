@@ -5,6 +5,8 @@ export const tasks = {
   wipe: 'Tafel poetsen',
   dishes: 'Vaatwasser inruimen',
   cook: 'Helpen met eten koken',
+  toys: 'Speelgoed opruimen',
+  room: 'Kamer opruimen',
 }
 
 export const rewardIcons = {
@@ -12,7 +14,12 @@ export const rewardIcons = {
   pad: 'Spelletje', book: 'Verhaal', gift: 'Cadeautje',
 }
 
-const defaults = {
+export const effects = {
+  auto: 'Standaard', confetti: 'Confetti', stars: 'Sterren',
+  bubbles: 'Bubbels', hearts: 'Hartjes', rainbow: 'Regenboog',
+}
+
+const oldDefaults = {
   Mila: { icon: 'candy', label: 'Een snoepje uitkiezen' },
   Jonas: { icon: 'slide', label: 'Samen naar de speeltuin' },
   Yara: { icon: 'book', label: 'Een extra verhaaltje voor het slapengaan' },
@@ -55,24 +62,30 @@ function validTask(id) {
 function validData(name, data) {
   const days = data?.days
   if (!days || typeof days !== 'object' || Array.isArray(days)) return false
-  if (!validReward(data.reward) || !Array.isArray(data.earned) || !data.earned.every(validReward)) return false
+  // Een volgende kaart kan al een doel hebben als een eerdere sticker wordt teruggedraaid.
+  if (!Array.isArray(data.goals) || !data.goals.every(goal => goal === null || validReward(goal))) return false
 
-  let completed = 0
   for (const [date, day] of Object.entries(days)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !validTask(day?.task)) return false
-    if (day.sticker === null) continue
-    if (!pools[name].includes(day.sticker)) return false
-    completed++
+    if (day.sticker !== null && !pools[name].includes(day.sticker)) return false
   }
-  return data.earned.length === Math.floor(completed / cardSize)
+  return true
 }
 
 export function load(name) {
   if (!names.includes(name)) throw new Error('Onbekend profiel')
   const raw = localStorage.getItem(`taakjes:${name}`)
-  if (raw === null) return { days: {}, reward: { ...defaults[name] }, earned: [] }
+  if (raw === null) return { days: {}, goals: [] }
 
-  const data = JSON.parse(raw)
+  let data = JSON.parse(raw)
+  // De eerste versie vulde een voorbeeld in en herhaalde het doel na een volle kaart.
+  if (!data?.goals && Array.isArray(data?.earned) && validReward(data.reward)) {
+    const example = oldDefaults[name]
+    const same = (a, b) => a?.icon === b.icon && a.label === b.label
+    const goals = data.earned.map(goal => same(goal, example) ? null : goal)
+    if (!same(data.reward, example) && !same(data.earned.at(-1), data.reward)) goals.push(data.reward)
+    data = { days: data.days, goals }
+  }
   if (!validData(name, data)) throw new Error(`De opgeslagen taakjes van ${name} zijn beschadigd.`)
   return data
 }
@@ -81,29 +94,67 @@ function save(name, data) {
   localStorage.setItem(`taakjes:${name}`, JSON.stringify(data))
 }
 
-export function setReward(name, reward) {
-  if (!validReward(reward)) throw new Error('Kies een plaatje en vul een beloning in.')
+export function setReward(name, index, reward) {
+  if (!validReward(reward)) throw new Error('Kies een plaatje en vul een doel in.')
   const data = load(name)
-  data.reward = { icon: reward.icon, label: reward.label.trim() }
+  const all = cards(data)
+  if (!Number.isInteger(index) || index < 0 || index > all.length || all[index]?.canOpen) return false
+  if (index === all.length && !all.at(-1).canOpen) return false
+  data.goals[index] = { icon: reward.icon, label: reward.label.trim() }
   save(name, data)
+  return true
+}
+
+export function effectFor(taskId) {
+  const effect = localStorage.getItem(`taakjes:effect:${taskId}`)
+  return Object.hasOwn(effects, effect) ? effect : 'auto'
+}
+
+export function setEffect(taskId, effect) {
+  if (!validTask(taskId) || typeof effect !== 'string' || !Object.hasOwn(effects, effect)) return false
+  localStorage.setItem(`taakjes:effect:${taskId}`, effect)
+  return true
+}
+
+function completedDays(days) {
+  return Object.keys(days).sort().map(key => days[key]).filter(day => day.sticker)
 }
 
 export function cards(data) {
-  const stickers = Object.keys(data.days).sort().map(key => data.days[key].sticker).filter(Boolean)
+  const stickers = completedDays(data.days).map(day => day.sticker)
   const count = Math.max(1, Math.ceil(stickers.length / cardSize))
-  return Array.from({ length: count }, (_, i) => ({
-    stickers: stickers.slice(i * cardSize, (i + 1) * cardSize),
-    reward: data.earned[i] ?? data.reward,
-  }))
+  return Array.from({ length: count }, (_, i) => {
+    const items = stickers.slice(i * cardSize, (i + 1) * cardSize)
+    const reward = data.goals[i] ?? null
+    return { stickers: items, reward, canOpen: items.length === cardSize && !!reward }
+  })
 }
 
 export function choose(name, dateString, taskId) {
-  if (dateString !== dateKey() || !names.includes(name) || !validTask(taskId)) return false
+  return dateString === dateKey() && taskId !== null && plan(name, [dateString], taskId)
+}
+
+export function plan(name, dates, taskId) {
+  if (!names.includes(name) || (taskId !== null && !validTask(taskId))) return false
+  if (!Array.isArray(dates) && !(dates instanceof Set)) return false
   const data = load(name)
-  if (data.days[dateString]?.sticker) return false
-  data.days[dateString] = { task: taskId, sticker: null }
-  save(name, data)
-  return true
+  const today = dateKey()
+  let changed = false
+  for (const key of dates) {
+    if (typeof key !== 'string' || key < today || dateKey(new Date(`${key}T12:00:00`)) !== key) continue
+    const day = data.days[key]
+    if (day?.sticker || (day?.task ?? null) === taskId) continue
+    if (taskId === null) delete data.days[key]
+    else data.days[key] = { task: taskId, sticker: null }
+    changed = true
+  }
+  if (changed) save(name, data)
+  return changed
+}
+
+function pickSticker(name, stickers) {
+  const available = stickers.length === cardSize ? pools[name] : pools[name].filter(id => !stickers.includes(id))
+  return available[Math.floor(Math.random() * available.length)]
 }
 
 export function finish(name, dateString, taskId) {
@@ -112,10 +163,24 @@ export function finish(name, dateString, taskId) {
   const day = data.days[dateString]
   if (!day || day.sticker || day.task !== taskId) return false
 
-  const { stickers } = cards(data).at(-1)
-  const available = stickers.length === cardSize ? pools[name] : pools[name].filter(id => !stickers.includes(id))
-  day.sticker = available[Math.floor(Math.random() * available.length)]
-  if (stickers.length === cardSize - 1) data.earned.push(data.reward)
+  day.sticker = pickSticker(name, cards(data).at(-1).stickers)
+  save(name, data)
+  return true
+}
+
+export function undo(name, key) {
+  if (!names.includes(name)) return false
+  const data = load(name)
+  if (!data.days[key]?.sticker) return false
+  data.days[key].sticker = null
+
+  // Alleen een doorgeschoven sticker die nu dubbel voorkomt krijgt een ander plaatje.
+  const stickers = []
+  for (const day of completedDays(data.days)) {
+    if (stickers.includes(day.sticker)) day.sticker = pickSticker(name, stickers)
+    stickers.push(day.sticker)
+    if (stickers.length === cardSize) stickers.length = 0
+  }
   save(name, data)
   return true
 }

@@ -1,26 +1,12 @@
 import { names, tasks, rewardIcons, cardSize, dateKey, getProfile, setProfile, load, choose, finish, cards, setReward } from './days.js'
+import { icon, img, title, calendarMonth, weekdays, capitalize, celebrate } from './ui.js'
+import { openSettings } from './settings.js'
 
 const app = document.querySelector('#app')
 const error = document.querySelector('#error')
-const icons = {
-  arrow: 'M3 12 H21 M13 4 L21 12 L13 20',
-  right: 'M9 5 L16 12 L9 19',
-  left: 'M15 5 L8 12 L15 19',
-  down: 'M5 9 L12 16 L19 9',
-  check: 'M3 13 L9 19 L21 5',
-  switch: 'M3 7 H21 L16 2 M21 17 H3 L8 22',
-  pen: 'M4 16 L16 4 Q19 1 22 5 L21 8 L9 20 L3 21 Z M14 6 L19 11',
-  calendar: 'M7 2 V6 M17 2 V6 M3 10 H21 M7 4 H17 Q21 4 21 8 V18 Q21 22 17 22 H7 Q3 22 3 18 V8 Q3 4 7 4 M8 14 H8.3 M12 14 H12.3 M16 14 H16.3 M8 18 H8.3 M12 18 H12.3',
-  today: 'M12 1 V3 M12 21 V23 M1 12 H3 M21 12 H23 M4.3 4.3 L5.6 5.6 M18.4 18.4 L19.7 19.7 M4.3 19.7 L5.6 18.4 M18.4 5.6 L19.7 4.3 M12 6.5 A5.5 5.5 0 1 1 11.99 6.5',
-}
-function icon(id) {
-  return `<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="${icons[id]}"/></svg>`
-}
-const img = (id, alt = '') => `<img src="./art/${id}.png" alt="${alt}" draggable="false">`
 const logo = `<div class="logo">${img('star')}Taakjes</div>`
 const arrow = `<span class="arrow">${icon('arrow')}</span>`
-const title = text => `<h1 tabindex="-1">${text}</h1>`
-const capitalize = text => text[0].toUpperCase() + text.slice(1)
+const settings = `<button class="settings-button" data-go="settings" aria-label="Instellingen" title="Instellingen">${icon('settings')}</button>`
 
 let name
 let today = dateKey()
@@ -40,6 +26,7 @@ function profiles() {
           <span class="label">${person}${arrow}</span>
         </button>`).join('')}
     </div>
+    ${settings}
   </main>`
 }
 
@@ -56,6 +43,7 @@ function header(count) {
     <button class="person ${name.toLowerCase()}" data-go="profiles" aria-label="${name}, wissel van profiel">
       ${img(name.toLowerCase())}${name}${icon('down')}
     </button>
+    ${settings}
   </header>`
 }
 
@@ -90,13 +78,8 @@ function dayScreen(day, count) {
 }
 
 function calendar(days) {
-  const label = month.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })
-  const first = (month.getDay() + 6) % 7
-  const year = month.getFullYear()
-  const m = month.getMonth()
-  const count = new Date(year, m + 1, 0).getDate()
-  const cells = Array.from({ length: count }, (_, i) => {
-    const key = dateKey(new Date(year, m, i + 1))
+  const { label, first, dates, rows } = calendarMonth(month)
+  const cells = dates.map((key, i) => {
     const entry = days[key]
     const tag = key === today ? 'button' : 'div'
     const content = entry ? img(entry.task, tasks[entry.task]) : key === today ? '<small>Vandaag</small>' : ''
@@ -107,18 +90,37 @@ function calendar(days) {
   })
   return `<div class="month-nav">
       <button data-go="month" value="-1" aria-label="Vorige maand">${icon('left')}</button>
-      ${title(capitalize(label))}
+      ${title(label)}
       <button data-go="month" value="1" aria-label="Volgende maand">${icon('right')}</button>
     </div>
-    <section class="month-grid panel" style="--first: ${first + 1}; --rows: ${Math.ceil((first + count) / 7)}">
-      ${['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map(d => `<b>${d}</b>`).join('')}
+    <section class="month-grid panel" style="--first: ${first + 1}; --rows: ${rows}">
+      ${weekdays.map(d => `<b>${d}</b>`).join('')}
       ${cells.join('')}
     </section>`
 }
 
-function album(allCards) {
-  const { stickers, reward } = allCards[cardIndex]
+function prize({ stickers, reward, canOpen }) {
+  if (!reward) {
+    return `<button class="prize" data-go="edit">
+      ${img('star')}<span>Kies een doel voor je volle kaart</span>${arrow}
+    </button>`
+  }
+  if (canOpen) {
+    return `<button class="prize" data-go="gift">
+      ${img('gift')}<span>Pak je cadeau uit!<small>Tik om je beloning te zien.</small></span>${arrow}
+    </button>`
+  }
   const left = cardSize - stickers.length
+  return `<div class="prize">
+    ${img(reward.icon)}
+    <div><h2>Nog ${left} sticker${left === 1 ? '' : 's'}!</h2><p class="reward-text"></p></div>
+    <button data-go="edit" aria-label="Doel aanpassen">${icon('pen')}</button>
+  </div>`
+}
+
+function album(allCards) {
+  const card = allCards[cardIndex]
+  const { stickers } = card
   const last = cardIndex === allCards.length - 1
   const pages = allCards.length > 1 ? `<div class="page-nav">
     <button data-go="card" value="-1" aria-label="Vorige kaart" ${!cardIndex ? 'disabled' : ''}>${icon('left')}</button>
@@ -128,20 +130,14 @@ function album(allCards) {
   const slots = Array.from({ length: cardSize }, (_, i) =>
     stickers[i] ? `<li>${img(stickers[i], `Sticker ${i + 1}`)}</li>` : `<li class="empty">${i + 1}</li>`
   )
-  return `${title(left ? 'Mijn stickerkaart' : 'Je kaart is vol!')}
+  return `${title(stickers.length === cardSize ? 'Je kaart is vol!' : 'Mijn stickerkaart')}
     ${pages}
     <section class="book panel">
       <ol aria-label="${stickers.length} van de ${cardSize} stickers">${slots.join('')}</ol>
-      ${left ? `<div class="prize">
-        ${img(reward.icon)}
-        <div><h2>Nog ${left} sticker${left === 1 ? '' : 's'}!</h2><p class="reward-text"></p></div>
-        <button data-go="edit" aria-label="Beloning aanpassen">${icon('pen')}</button>
-      </div>` : `<button class="prize" data-go="gift">
-        ${img('gift')}<span>Pak je cadeau uit!<small>Tik om je beloning te zien.</small></span>${arrow}
-      </button>`}
+      ${prize(card)}
     </section>
-    ${last && !left
-      ? `<button data-go="edit" class="secondary">${icon('pen')}Beloning voor de volgende kaart</button>`
+    ${last && card.canOpen
+      ? `<button data-go="edit" class="secondary">${icon('pen')}Doel voor de volgende kaart</button>`
       : `<button data-go="today" class="primary">${icon('today')}Naar vandaag</button>`}`
 }
 
@@ -155,41 +151,25 @@ function present(reward) {
     <button class="primary" data-go="back">${icon('left')}Mijn stickerkaart</button>`
 }
 
-function editor(reward, nextCard) {
-  return `${title(`Beloning voor ${name}`)}
-    <form class="editor panel">
+function editor(reward, index) {
+  return `${title(`Doel voor ${name}`)}
+    <form class="editor panel" data-card="${index}">
       <fieldset>
         <legend>Kies een plaatje</legend>
         <div class="icons">
           ${Object.entries(rewardIcons).map(([id, label]) => `<label>
-            <input type="radio" name="icon" value="${id}" ${id === reward.icon ? 'checked' : ''}>
+            <input type="radio" name="icon" value="${id}" required ${id === reward?.icon ? 'checked' : ''}>
             ${img(id, label)}${icon('check')}
           </label>`).join('')}
         </div>
       </fieldset>
-      <label for="label">${nextCard ? 'Beloning voor de volgende kaart' : `Wat verdient ${name}?`}</label>
-      <input id="label" name="label" placeholder="Vul een beloning in" maxlength="70" required autocomplete="off">
+      <label for="label">${index > cardIndex ? 'Doel voor de volgende kaart' : `Wat verdient ${name} bij een volle kaart?`}</label>
+      <input id="label" name="label" placeholder="Vul een doel in" maxlength="70" required autocomplete="off">
       <div class="buttons">
         <button type="button" class="secondary" data-go="back">Annuleren</button>
         <button class="primary">${icon('check')}Opslaan</button>
       </div>
     </form>`
-}
-
-function celebrate(task) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const party = document.createElement('div')
-  party.className = 'confetti ' + task
-  party.setAttribute('aria-hidden', 'true')
-  for (let i = 0; i < 38; i++) {
-    const piece = document.createElement('i')
-    piece.style.left = Math.random() * 100 + '%'
-    piece.style.animationDelay = Math.random() * 0.9 + 's'
-    piece.style.animationDuration = 1.7 + Math.random() * 1.6 + 's'
-    party.append(piece)
-  }
-  app.append(party)
-  setTimeout(() => party.remove(), 4400)
 }
 
 function render(view) {
@@ -203,18 +183,21 @@ function render(view) {
     const all = cards(data)
     const count = all.at(-1).stickers.length
     cardIndex = Math.max(0, Math.min(cardIndex ?? all.length - 1, all.length - 1))
+    const card = all[cardIndex]
+    if (screen === 'gift' && !card.canOpen) screen = 'stickers'
+    const goalIndex = card.canOpen ? cardIndex + 1 : cardIndex
     let body
     switch (screen) {
       case 'calendar': body = calendar(data.days); break
       case 'stickers': body = album(all); break
-      case 'gift': body = present(all[cardIndex].reward); break
-      case 'edit': body = editor(data.reward, count === cardSize); break
+      case 'gift': body = present(card.reward); break
+      case 'edit': body = editor(data.goals[goalIndex], goalIndex); break
       default: body = dayScreen(data.days[today], count)
     }
     app.innerHTML = `${header(count)}<main class="${screen}">${body}</main>`
     const reward = app.querySelector('.reward-text')
-    if (reward) reward.textContent = all[cardIndex].reward.label
-    if (screen === 'edit') app.querySelector('#label').value = data.reward.label
+    if (reward) reward.textContent = card.reward.label
+    if (screen === 'edit') app.querySelector('#label').value = data.goals[goalIndex]?.label ?? ''
   }
   app.querySelector('h1').focus({ preventScroll: true })
   window.scrollTo(0, 0)
@@ -247,6 +230,10 @@ app.addEventListener('click', event => {
   const { value, dataset: { go } } = button
   try {
     switch (go) {
+      case 'settings':
+        return openSettings(name, () => {
+          if (screen !== 'profiles' && screen !== 'edit') render(screen)
+        })
       case 'profile':
         name = value
         setProfile(name)
@@ -257,7 +244,7 @@ app.addEventListener('click', event => {
       case 'finish': {
         const earned = finish(name, today, value)
         render('today')
-        if (earned) celebrate(value)
+        if (earned) celebrate(value, app)
         return
       }
       case 'calendar':
@@ -276,7 +263,8 @@ app.addEventListener('click', event => {
       case 'back': return render('stickers')
       case 'gift':
         render('gift')
-        return celebrate('gift')
+        if (screen === 'gift') celebrate('gift', app)
+        return
       default: render(go)
     }
   } catch (err) { handleError(err) }
@@ -287,13 +275,13 @@ app.addEventListener('submit', event => {
   const form = event.target
   const input = form.elements.label
   if (!input.value.trim()) {
-    input.setCustomValidity('Vul een beloning in.')
+    input.setCustomValidity('Vul een doel in.')
     input.oninput = () => input.setCustomValidity('')
     input.reportValidity()
     return
   }
   try {
-    setReward(name, { icon: form.elements.icon.value, label: input.value })
+    setReward(name, Number(form.dataset.card), { icon: form.elements.icon.value, label: input.value })
     render('stickers')
   } catch (err) { handleError(err) }
 })

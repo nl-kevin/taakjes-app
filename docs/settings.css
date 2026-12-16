@@ -1,0 +1,232 @@
+body:has(dialog[open]) { overflow: hidden }
+body:has(.preferences[open]) #app { visibility: hidden }
+body:has(.preferences[open]) .sprinkles { display: none }
+dialog {
+  color: var(--ink);
+  text-align: center;
+  font: inherit;
+  border: none;
+  border-radius: 2.4rem;
+  padding: 2rem;
+  box-shadow: var(--raise);
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: #281e526b; backdrop-filter: blur(5px) }
+dialog h2 { font-size: 2rem }
+dialog p { color: var(--muted); font-size: 1.25rem; margin-top: .75rem }
+dialog select { cursor: pointer; font: inherit }
+
+.pin { width: min(28rem, 94vw) }
+.lock-badge, .dots, .confirm form { display: flex; align-items: center; justify-content: center }
+.lock-badge {
+  width: 4.1rem;
+  aspect-ratio: 1;
+  background: var(--sun);
+  color: #854919;
+  border-radius: 50%;
+  font-size: 2rem;
+  margin: 0 auto .8rem;
+}
+.pin h2 { font-size: 2.35rem }
+.incorrect, .remove { color: #b53257 }
+.dots { gap: 1rem; margin-block: 1.45rem }
+.dots i { background: var(--soft); border-radius: 50%; width: 1.1rem; height: 1.1rem; border: 2px solid #d5c7fa }
+.dots .filled { background: var(--purple); border-color: var(--purple) }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem }
+.keypad button {
+  background: var(--soft);
+  height: clamp(44px, 8dvh, 4.1rem);
+  border-radius: 1.5rem;
+  color: var(--purple);
+  font-size: 1.9rem;
+  box-shadow: 0 .22rem #e2d9f9;
+}
+.keypad .cancel, .keypad button:last-child { background: none; box-shadow: none; color: var(--muted) }
+.keypad .cancel { font-size: 1.2rem }
+
+.preferences {
+  background: transparent;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: max(1.8rem, env(safe-area-inset-top)) max(2rem, env(safe-area-inset-left), env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom));
+  box-shadow: none;
+  border-radius: 0;
+}
+.preferences::backdrop { background: transparent; backdrop-filter: none }
+.settings-content { width: min(100%, 67rem); margin: auto }
+.settings-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center }
+.settings-bar h1 { font-size: 3.2rem; max-width: none }
+.settings-bar button, .profile-picker {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  justify-self: start;
+  background: white;
+  border-radius: 3rem;
+  font-size: 1.4rem;
+  height: 4rem;
+  padding-inline: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.settings-bar button { color: var(--purple) }
+.profile-picker { justify-self: end; padding-left: .5rem; position: relative }
+.profile-picker img { width: 3.1rem; border-radius: 50%; background: var(--pale) }
+.profile-picker .icon { width: .9em }
+.profile-picker select { position: absolute; inset: 0; width: 100%; opacity: 0 }
+.profile-picker:focus-within { outline: 3px solid var(--purple) }
+.preferences nav { width: fit-content; margin: 1.5rem auto 1.75rem; font-size: 1.38rem }
+.preferences nav button { width: 12.4rem }
+.settings-body { display: grid; gap: 1.6rem; min-height: clamp(33rem, 100dvh - 16rem, 38rem) }
+.settings-body.planning { grid-template-columns: 1.5fr 1fr }
+.settings-body .panel { border-radius: 2.1rem; padding: 1.6rem }
+.schedule, .plan-tasks { display: flex; flex-direction: column; min-width: 0 }
+.schedule-nav, .selection-summary { display: flex; align-items: center; justify-content: space-between }
+.schedule-nav button, .play {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  color: var(--purple);
+  background: var(--soft);
+  font-size: 1.35rem;
+}
+.date-picker {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 2.7rem repeat(var(--rows), minmax(2.75rem, 1fr));
+  gap: .5rem;
+  margin: 1.35rem 0 .85rem;
+}
+.weekday { border-radius: 2rem; background: #f3f0f9; color: var(--muted); font-size: 1.25rem }
+.weekday[aria-pressed=true] { color: white; background: var(--purple) }
+.date-option {
+  position: relative;
+  border-radius: 1rem;
+  background: var(--pale, #faf8fd);
+  font-size: 1.5rem;
+}
+.date-option[aria-current] span { text-decoration: underline; text-underline-offset: .15em }
+.date-option:has(img) span { position: absolute; top: .22rem; left: .42rem; font-size: 1rem }
+.date-option:disabled:has(img) { opacity: .7 }
+.date-option img { position: absolute; width: 65%; height: 76%; bottom: 3%; right: 10% }
+.date-option[aria-pressed=true] { background: var(--soft); color: var(--purple); box-shadow: inset 0 0 0 .17rem var(--purple) }
+.date-option .icon, .task-picker .icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--purple);
+  color: white;
+  border-radius: 50%;
+  padding: .18rem;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.date-option:disabled .icon { background: #108955 }
+.selection-summary { border-top: 2px solid #f0ecf6; color: var(--purple); font-size: 1.25rem; padding-top: .5rem; margin-bottom: -.8rem }
+.selection-summary button { min-height: 2.7rem; font-size: 1.16rem; color: var(--muted) }
+.plan-tasks h2 { line-height: 3rem }
+.task-picker { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem .65rem; margin: 1.35rem 0 2rem }
+.task-picker button {
+  position: relative;
+  background: var(--pale);
+  border-radius: 1.25rem;
+  font-size: 1.08rem;
+  flex-direction: column;
+  text-wrap: balance;
+  padding: .45rem .15rem;
+  gap: .4rem;
+}
+.task-picker img { width: min(4.9rem, 80%) }
+.task-picker button[aria-pressed=true] { outline: .22rem solid var(--purple) }
+.task-picker .icon { width: 1.8rem; height: 1.8rem; top: -.5rem; right: -.45rem; padding: .35rem }
+.plan-tasks .primary { font-size: 1.48rem; padding-inline: 1rem; min-height: 4rem }
+.remove { min-height: 3.4rem; margin-top: .9rem; font-size: 1.25rem }
+.settings-list { width: min(100%, 57rem); margin: auto; font-size: 1.34rem }
+.settings-list p { margin-bottom: 1rem }
+.setting-row { display: flex; align-items: center; gap: 1rem; padding: .36rem 0; text-align: left }
+.setting-row + .setting-row { border-top: 2px solid #f0ecf6 }
+.setting-row img { width: 3.9rem; padding: .25rem; border-radius: 1rem; background: var(--pale) }
+.setting-row div, .setting-row label { margin-right: auto }
+.setting-row small { display: block; color: var(--muted); margin-top: .3rem }
+.setting-row select { width: 14rem; padding: .7rem 1.2rem; color: var(--purple); border: none; border-radius: 3rem; background: var(--soft) }
+.play { background: var(--purple); color: white; flex: none }
+.play .icon { fill: currentColor; width: .9em }
+.notice {
+  margin: 0;
+  position: fixed;
+}
+.notice:not(:empty) {
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  border-radius: 3rem;
+  padding: 1rem 2rem;
+  width: max-content;
+  max-width: 95%;
+  pointer-events: none;
+}
+.confirm { width: min(38rem, 94vw) }
+.confirm form { gap: 1.5rem; margin-top: 2rem; flex-wrap: wrap }
+.confirm .primary { background: #b53257; box-shadow: 0 .28rem #932243; font-size: 1.35rem; min-height: 3.6rem }
+
+@media (orientation: portrait), (max-width: 700px) {
+  .preferences { padding-inline: 1.5rem }
+  .preferences nav { margin-block: 1rem 1.25rem }
+  .settings-body.planning { grid-template-columns: 1fr; gap: 1.4rem }
+  .settings-body .panel { padding: 1.2rem }
+  .schedule { min-height: 30rem }
+  .date-picker { grid-template-rows: 2.7rem repeat(var(--rows), minmax(2.55rem, 1fr)); gap: .38rem; margin-block: .9rem .65rem }
+  .selection-summary { margin-bottom: -.5rem }
+  .plan-tasks { display: grid; grid-template-columns: 1fr 1fr; align-items: center }
+  .plan-tasks h2, .task-picker { grid-column: 1 / -1 }
+  .plan-tasks h2 { line-height: 1.2 }
+  .task-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: .95rem 0 1.05rem }
+  .task-picker button { font-size: 1.03rem }
+  .task-picker img { width: 4.25rem }
+  .plan-tasks .primary { min-height: 3.6rem; padding-block: .7rem }
+  .remove { grid-row: 3; grid-column: 1; margin: 0 }
+  .settings-list { margin-top: 0 }
+  .setting-row select { width: 12rem }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .preferences { padding-block: 1rem 1.75rem }
+  .preferences nav { margin-block: .7rem 1.1rem }
+  .settings-body .panel { padding: 1rem 1.25rem }
+  .settings-body { min-height: 30rem }
+  .date-picker { margin-block: .9rem; gap: .4rem; grid-template-rows: 2.7rem repeat(var(--rows), minmax(2.3rem, 1fr)) }
+  .task-picker { margin-block: 1rem }
+  .task-picker img { width: 4rem }
+  .setting-row img { width: 3rem }
+  .remove { margin-top: .5rem }
+}
+@media (max-width: 700px) {
+  .pin { padding: 1.6rem }
+  .preferences { padding-inline: .75rem }
+  .settings-bar h1 { font-size: 1.8rem }
+  .settings-bar h1::after, .settings-bar h1::before { content: none }
+  .settings-bar button, .profile-picker { font-size: 1.03rem; padding-inline: .6rem; height: 3rem; gap: .1rem }
+  .profile-picker img { width: 1.8rem }
+  .preferences nav { width: 100%; font-size: 1rem; margin-block: 1rem }
+  .preferences nav button { width: 33.333%; padding: 0; gap: .25rem }
+  .settings-body .panel { padding: 1rem .7rem }
+  .schedule { min-height: 29rem }
+  .date-picker { gap: .24rem }
+  .date-option { font-size: 1.2rem; border-radius: .65rem }
+  .date-option .icon { width: .9rem; height: .9rem }
+  .date-option:has(img) span { font-size: .8rem; left: .25rem }
+  .date-option img { height: 60% }
+  .settings-body h2 { font-size: 1.45rem }
+  .settings-body p, .selection-summary, .selection-summary button, .weekday { font-size: 1rem }
+  .task-picker { grid-template-columns: repeat(3, 1fr) }
+  .plan-tasks .primary, .remove { font-size: 1.02rem; gap: .35rem; padding: .4rem; min-height: 3.5rem }
+  .setting-row { gap: .35rem; font-size: 1rem }
+  .setting-row img { width: 2.5rem }
+  .setting-row select, .setting-row .secondary { width: 7.8rem; font-size: 1rem; padding: .5rem; gap: .2rem }
+  .setting-row .secondary .icon, .preferences nav .icon { display: none }
+}
